@@ -1,0 +1,14 @@
+{
+  "name": "nexuscontrol-documentations",
+  "version": "1.16.7",
+  "private": true,
+  "description": "Official technical documentation site for the NexusControl Linux VPS control plane.",
+  "scripts": {
+    "docs:dev": "vitepress dev",
+    "docs:build": "vitepress build",
+    "docs:preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  }
+}

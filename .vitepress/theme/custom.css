@@ -1,0 +1,271 @@
+/**
+ * NexusControl "Precision Infrastructure" VitePress Theme
+ * Brand tokens synced 1-to-1 with /opt/NexusControl/frontend/src/index.css,
+ * tailwind.config.js, NexusLogo.jsx, and monacoTheme.js.
+ */
+
+/* ==========================================================================
+   Light Mode Tokens (:root)
+   ========================================================================== */
+:root {
+  /* Typography */
+  --vp-font-family-base: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --vp-font-family-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Light Surfaces & Borders */
+  --vp-c-bg: #FAFAFA;
+  --vp-c-bg-alt: #F4F4F5;
+  --vp-c-bg-elv: #FFFFFF;
+  --vp-c-bg-soft: #FFFFFF;
+
+  --vp-c-border: #E4E4E7;
+  --vp-c-divider: #E4E4E7;
+  --vp-c-gutter: #E4E4E7;
+
+  /* Light Text */
+  --vp-c-text-1: #09090B;
+  --vp-c-text-2: #52525B;
+  --vp-c-text-3: #71717A;
+
+  /* Brand Accent (Sky 600 / 700 / 800) */
+  --vp-c-brand-1: #0284C7;
+  --vp-c-brand-2: #0369A1;
+  --vp-c-brand-3: #0284C7;
+  --vp-c-brand-soft: rgba(2, 132, 199, 0.12);
+
+  /* Success Accent (Emerald 600) */
+  --nx-accent-success: #059669;
+  --nx-accent-success-soft: rgba(5, 150, 105, 0.10);
+
+  /* Brand Buttons */
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: #FFFFFF;
+  --vp-button-brand-bg: #0284C7;
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-text: #FFFFFF;
+  --vp-button-brand-hover-bg: #0369A1;
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-active-text: #FFFFFF;
+  --vp-button-brand-active-bg: #075985;
+
+  /* Secondary (Alt) Buttons */
+  --vp-button-alt-border: #E4E4E7;
+  --vp-button-alt-text: #09090B;
+  --vp-button-alt-bg: #FFFFFF;
+  --vp-button-alt-hover-border: #D4D4D8;
+  --vp-button-alt-hover-text: #09090B;
+  --vp-button-alt-hover-bg: #F4F4F5;
+
+  /* Hero Branding */
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #0284C7 10%, #06B6D4 55%, #059669 100%);
+  --vp-home-hero-image-background-image: radial-gradient(circle, rgba(2, 132, 199, 0.22) 0%, rgba(5, 150, 105, 0.12) 55%, transparent 72%);
+  --vp-home-hero-image-filter: blur(44px);
+
+  /* Inline Code */
+  --vp-code-color: #0369A1;
+  --vp-code-bg: #F4F4F5;
+
+  /* Custom Containers (Tip / Warning / Danger) */
+  --vp-custom-block-tip-border: rgba(5, 150, 105, 0.35);
+  --vp-custom-block-tip-text: #065F46;
+  --vp-custom-block-tip-bg: rgba(5, 150, 105, 0.08);
+  --vp-custom-block-tip-code-bg: rgba(5, 150, 105, 0.12);
+
+  --vp-custom-block-warning-border: rgba(217, 119, 6, 0.35);
+  --vp-custom-block-warning-text: #92400E;
+  --vp-custom-block-warning-bg: rgba(217, 119, 6, 0.08);
+  --vp-custom-block-warning-code-bg: rgba(217, 119, 6, 0.12);
+
+  --vp-custom-block-danger-border: rgba(220, 38, 38, 0.35);
+  --vp-custom-block-danger-text: #991B1B;
+  --vp-custom-block-danger-bg: rgba(220, 38, 38, 0.08);
+  --vp-custom-block-danger-code-bg: rgba(220, 38, 38, 0.12);
+}
+
+/* ==========================================================================
+   Dark Mode Tokens (.dark) — Obsidian Precision Surfaces
+   ========================================================================== */
+.dark {
+  /* Dark Surfaces & Borders */
+  --vp-c-bg: #09090B;
+  --vp-c-bg-alt: #111114;
+  --vp-c-bg-elv: #111114;
+  --vp-c-bg-soft: #111114;
+
+  --vp-c-border: #27272A;
+  --vp-c-divider: #27272A;
+  --vp-c-gutter: #18181B;
+
+  /* Dark Text */
+  --vp-c-text-1: #F4F4F5;
+  --vp-c-text-2: #A1A1AA;
+  --vp-c-text-3: #71717A;
+
+  /* Brand Accent (Cyan 500 / 400 / 600) */
+  --vp-c-brand-1: #06B6D4;
+  --vp-c-brand-2: #22D3EE;
+  --vp-c-brand-3: #0891B2;
+  --vp-c-brand-soft: rgba(6, 182, 212, 0.14);
+
+  /* Success Accent (Emerald 500) */
+  --nx-accent-success: #10B981;
+  --nx-accent-success-soft: rgba(16, 185, 129, 0.12);
+
+  /* Brand Buttons (1-to-1 with NexusControl primary CTAs) */
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-text: #09090B;
+  --vp-button-brand-bg: #06B6D4;
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-hover-text: #09090B;
+  --vp-button-brand-hover-bg: #22D3EE;
+  --vp-button-brand-active-border: transparent;
+  --vp-button-brand-active-text: #09090B;
+  --vp-button-brand-active-bg: #0891B2;
+
+  /* Secondary (Alt) Buttons */
+  --vp-button-alt-border: #27272A;
+  --vp-button-alt-text: #F4F4F5;
+  --vp-button-alt-bg: #111114;
+  --vp-button-alt-hover-border: #3F3F46;
+  --vp-button-alt-hover-text: #F4F4F5;
+  --vp-button-alt-hover-bg: #18181B;
+
+  /* Hero Branding */
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(120deg, #06B6D4 10%, #22D3EE 55%, #10B981 100%);
+  --vp-home-hero-image-background-image: radial-gradient(circle, rgba(6, 182, 212, 0.28) 0%, rgba(16, 185, 129, 0.14) 55%, transparent 72%);
+  --vp-home-hero-image-filter: blur(48px);
+
+  /* Inline Code & Code Blocks */
+  --vp-code-color: #22D3EE;
+  --vp-code-bg: #18181B;
+  --vp-code-block-bg: #111114;
+  --vp-code-tab-bg: #111114;
+  --vp-code-tab-divider: #27272A;
+
+  /* Custom Containers (Tip / Warning / Danger) */
+  --vp-custom-block-tip-border: rgba(16, 185, 129, 0.35);
+  --vp-custom-block-tip-text: #6EE7B7;
+  --vp-custom-block-tip-bg: rgba(16, 185, 129, 0.09);
+  --vp-custom-block-tip-code-bg: rgba(16, 185, 129, 0.16);
+
+  --vp-custom-block-warning-border: rgba(245, 158, 11, 0.35);
+  --vp-custom-block-warning-text: #FCD34D;
+  --vp-custom-block-warning-bg: rgba(245, 158, 11, 0.09);
+  --vp-custom-block-warning-code-bg: rgba(245, 158, 11, 0.16);
+
+  --vp-custom-block-danger-border: rgba(239, 68, 68, 0.35);
+  --vp-custom-block-danger-text: #FCA5A5;
+  --vp-custom-block-danger-bg: rgba(239, 68, 68, 0.09);
+  --vp-custom-block-danger-code-bg: rgba(239, 68, 68, 0.16);
+}
+
+/* ==========================================================================
+   Selection, Scrollbars & Surface Polish
+   ========================================================================== */
+::selection {
+  background-color: rgba(2, 132, 199, 0.2);
+  color: #0284C7;
+}
+
+.dark ::selection {
+  background-color: rgba(6, 182, 212, 0.25);
+  color: #06B6D4;
+}
+
+/* Sleek adaptive scrollbars matching frontend/src/index.css */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F4F4F5;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #09090B;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #D4D4D8;
+  border-radius: 3px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #27272A;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #A1A1AA;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
+
+/* Feature Cards — subtle brand border glow on hover */
+.VPFeature {
+  border: 1px solid var(--vp-c-border) !important;
+  background-color: var(--vp-c-bg-soft) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease !important;
+}
+
+.VPFeature:hover {
+  border-color: rgba(2, 132, 199, 0.45) !important;
+  box-shadow: 0 8px 24px -6px rgba(2, 132, 199, 0.14), 0 0 0 1px rgba(2, 132, 199, 0.12);
+  transform: translateY(-1px);
+}
+
+.dark .VPFeature {
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.45);
+}
+
+.dark .VPFeature:hover {
+  border-color: rgba(6, 182, 212, 0.5) !important;
+  box-shadow: 0 8px 28px -6px rgba(6, 182, 212, 0.18), 0 0 0 1px rgba(6, 182, 212, 0.16);
+}
+
+/* Crisp inline code pills */
+.vp-doc :not(pre) > code {
+  border: 1px solid var(--vp-c-border);
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 0.86em;
+  font-weight: 500;
+}
+
+.dark .vp-doc :not(pre) > code {
+  border-color: #27272A;
+}
+
+/* Code block border framing in dark mode */
+.dark .vp-doc div[class*='language-'] {
+  border: 1px solid #27272A;
+}
+
+/* Custom container refinement */
+.vp-doc .custom-block {
+  border-width: 1px;
+  border-radius: 10px;
+}
+
+/* Hero logo proportional sizing */
+.VPHero .image-src {
+  max-width: 180px;
+  max-height: 180px;
+}
+
+@media (min-width: 960px) {
+  .VPHero .image-src {
+    max-width: 210px;
+    max-height: 210px;
+  }
+}
+
+/* Navbar logo sizing */
+.VPNavBarTitle .logo {
+  height: 26px;
+  width: 26px;
+}
