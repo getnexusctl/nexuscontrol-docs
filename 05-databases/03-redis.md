@@ -58,7 +58,7 @@ Rendered directly beneath the module header across all sub-tabs in a responsive 
 
 *(Note: `maxmemory`, `maxmemory_human`, `maxmemory_policy`, and `evicted_keys` are available under the **`Raw INFO / Telemetry`** tab in the `# memory` and `# stats` cards.)*
 
-### 2.4 Sub-Tab 1: Keyspace Browser (`KeyspaceBrowser`, `NewKeyModal`, `KeyEditorModal`)
+### 2.4 Sub-Tab 1: Keyspace Browser (`KeyspaceBrowser`, `NewKeyModal`, `KeyEditorModal`) {#keyspace-browser}
 - **Control Bar:**
   - Debounced (`350ms`) glob pattern filter input (`Filter keys (e.g. user:*, session:*, cache:*)...`, defaults to `*`) with a quick `×` reset button.
   - **`Rescan`** button (restarts `SCAN` from cursor `0` with the active pattern).
@@ -79,14 +79,14 @@ Rendered directly beneath the module header across all sub-tabs in a responsive 
     - **`zset`:** Numeric `Score` + `Member string` rows (`Add Member` / remove `-`).
   - Footer: **`Delete Key`** (rose, prompts browser `window.confirm`), **`Cancel`**, and **`Save Key`**.
 
-### 2.5 Sub-Tab 2: Interactive CLI (`RedisConsole`)
+### 2.5 Sub-Tab 2: Interactive CLI (`RedisConsole`) {#interactive-cli}
 - **Quick Commands Bar:** Six 1-click diagnostic chips (**`PING`**, **`DBSIZE`**, **`INFO memory`**, **`INFO stats`**, **`CLIENT LIST`**, **`TIME`**) plus a **`Clear`** output button.
 - **Terminal Window (`h-[520px]`, dark `#0e0e11` surface in both themes):**
   - Header showing traffic-light dots and `redis-cli — 127.0.0.1:6379` (`interactive session`).
   - Scrollable output formatted identically to `redis-cli`: `(nil)`, `(integer) N`, `"string"`, numbered list elements `1) "..."`, `(empty list or set)`, and rose `(error) ...` messages.
   - Prompt row (`127.0.0.1:6379>`) with **`Enter`** execution and **`ArrowUp` / `ArrowDown`** command history navigation.
 
-### 2.6 Sub-Tab 3: Raw INFO / Telemetry (`RedisManager`)
+### 2.6 Sub-Tab 3: Raw INFO / Telemetry (`RedisManager`) {#redis-telemetry}
 - Displays **`Redis Engine Specifications & INFO Dump`** with a `<N> sections parsed` counter.
 - Responsive 2-column grid (`grid-cols-1 md:grid-cols-2`) of scrollable monospace cards for every `# <section>` returned by Redis `INFO` (`# server`, `# clients`, `# memory`, `# persistence`, `# stats`, `# replication`, `# cpu`, `# errorstats`, `# cluster`, `# keyspace`, etc.).
 

@@ -37,7 +37,7 @@ All cards, tables, and modals support Light Mode (`bg-white`, `border-zinc-200`,
   2. **`Systemd Timers (<N>)`** — Live OS timer units from `systemctl list-timers --all`.
   3. **`Execution History (<N>)`** — Last `100` recorded job executions from SQLite `cron_history`.
 
-### 2.2 Tab 1: Active Crontab (`ActiveJobsTable`)
+### 2.2 Tab 1: Active Crontab (`ActiveJobsTable`) {#active-crontab}
 - Toolbar displays **`System Crontab Jobs`**, `<N> active` counter badge, and **`New Cron Job`** CTA.
 - Horizontally scrollable table (`overflow-x-auto`) with 5 columns:
   - **`Schedule`:** Monospace cron expression badge (e.g., `0 0 * * *`, `*/5 * * * *`).
@@ -48,12 +48,12 @@ All cards, tables, and modals support Light Mode (`bg-white`, `border-zinc-200`,
 
 *(Note: Crontab entries run as the `nexuscontrol` service user—`root` by default—and there is no multi-user crontab selector or in-place Edit/Pause toggle in `v1.16.7`; see Workflow 2 for pausing/editing.)*
 
-### 2.3 Tab 2: Systemd Timers (`SystemdTimersTable`)
+### 2.3 Tab 2: Systemd Timers (`SystemdTimersTable`) {#systemd-timers}
 - Toolbar shows **`Systemd OS Timer Units`**, `<N> monitored` badge, and live search bar (**`Search timer units...`**, matching unit name, target service, or next run time).
 - Blue informational callout noting these are native read-only Linux OS event triggers managed by `systemd`.
 - Table columns: **`Unit Timer`** (e.g., `certbot.timer`, `logrotate.timer`), **`Next Run`**, **`Time Left`** (blue highlight), **`Last Run`**, **`Passed`**, and **`Target Service`** (`activates`, e.g., `certbot.service`).
 
-### 2.4 Tab 3: Execution History (`ExecutionHistoryTable` & `HistoryDetailModal`)
+### 2.4 Tab 3: Execution History (`ExecutionHistoryTable` & `HistoryDetailModal`) {#execution-history}
 - Toolbar shows **`Execution Log Ledger`**, `<N> captured runs` badge, and **Refresh** button.
 - Table lists up to the `100` most recent executions (newest first):
   - **`Status`:** Emerald **`Exit 0`** pill for success, or rose **`Exit <N>`** pill for non-zero exit codes.

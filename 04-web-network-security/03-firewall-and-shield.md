@@ -49,7 +49,7 @@ Responsive `2`-column mobile / `4`-column `sm+` KPI strip:
 3. **`Brute-Force Guard`:** Displays `FAIL2BAN` (`Automated jail mitigation`).
 4. **`GeoIP Engine`:** Displays `OFFLINE DB` (`Zero-latency ASN & city lookup`).
 
-### 2.3 Sub-Tab 1 — Firewall Rules (`FirewallTab`)
+### 2.3 Sub-Tab 1 — Firewall Rules (`FirewallTab`) {#firewall-rules}
 - **Graceful Not-Installed Fallback:** If neither `ufw` nor `firewalld` is detected (`HTTP 503`), renders a setup card with selectable install commands for **Ubuntu / Debian** (`ufw`) and **AlmaLinux / RHEL** (`firewalld`) plus a **`Recheck Firewall Status`** button.
 - **Toolbar:**
   - Left side: `Engine:` pill (`ufw` / `firewalld`) and live enforcement status dot (`Active & Enforcing` vs. `Inactive`).
@@ -66,7 +66,7 @@ Responsive `2`-column mobile / `4`-column `sm+` KPI strip:
   - **Fields:** `Port Number *` (text/numeric input, e.g. `8080`) and `Protocol` dropdown (`TCP` | `UDP`).
   - **Submit:** **`Open Port`** (`POST /api/security/firewall/rules`).
 
-### 2.4 Sub-Tab 2 — Intrusion Defense (`Fail2banTab`)
+### 2.4 Sub-Tab 2 — Intrusion Defense (`Fail2banTab`) {#fail2ban}
 - **Graceful Not-Installed Fallback:** If `fail2ban-client` is missing (`HTTP 503`), renders copyable APT and DNF (`epel-release` + `fail2ban`) install snippets and a **`Recheck Fail2ban Daemon`** button.
 - **Jail Selector & Action Bar:**
   - `Active Jail:` horizontal pill buttons for every active jail returned by `fail2ban-client status` (e.g., `sshd`, `nginx-botsearch`), auto-selecting the first jail on load.

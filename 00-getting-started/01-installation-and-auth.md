@@ -70,7 +70,7 @@ curl -fsSL https://license.nexusctl.com/install.sh | sudo bash -s -- \
    - Invokes **`scripts/stabilize-vps.sh --no-restart`** idempotently: creates a 4 GB `/swapfile` (if `>= 12 GB` free on `/`) or 2 GB `/swapfile` (if `6–11 GB` free) + persists `vm.swappiness=10` in `/etc/sysctl.d/99-nexuscontrol-swap.conf`, writes `/etc/systemd/system/nexuscontrol.service.d/oom-protect.conf` (`OOMScoreAdjust=-500`), and installs/tunes `earlyoom` (`/etc/default/earlyoom` or `/etc/sysconfig/earlyoom`) to protect core daemons (`systemd`, `sshd`, `dockerd`, `containerd`, `nginx`, `mariadbd`, `postgres`) while targeting runaway build processes (`node`, `npm`, `jest`, `vite`, `esbuild`, `tsserver`).
 6. **Firewall, SELinux, Nginx & SSL:** Opens `80/tcp`, `443/tcp`, `51820/udp` (and `${PANEL_PORT}/tcp` in IP-only mode) if UFW or `firewalld` is active; sets SELinux `httpd_can_network_connect=1` on Enforcing RHEL/AlmaLinux; deploys `/etc/nginx/conf.d/<domain>.conf` with `client_max_body_size 0`, WebSocket headers, and `proxy_buffering off`; runs `certbot --nginx --redirect` (unless `--no-ssl`); and verifies `http://127.0.0.1:<PORT>/health`.
 
-### 2.2 Authentication Gate (`AuthGate.jsx`)
+### 2.2 Authentication Gate (`AuthGate.jsx`) {#auth-gate}
 A centered, single-card login surface (`max-w-md`) styled with Precision Infrastructure Light/Dark tokens (`bg-[#FAFAFA] dark:bg-[#09090B]` canvas, `bg-[#FFFFFF] dark:bg-[#111114]` card, responsive `px-4` padding on mobile) and subtle cyan/emerald ambient glows.
 
 - **Brand Header:** Geometric `NexusLogo`, **`NexusControl`** title with **`Precision`** pill, and subtitle *"Defense-in-Depth Operations Gate"*.
@@ -92,7 +92,7 @@ A centered, single-card login surface (`max-w-md`) styled with Precision Infrast
   - Centered 6-digit numeric OTP input, **`Cancel`** button (restarts from Step 1 to generate a new challenge), and **`Authorize Session`** button. *(Note: There is no dedicated resend button/cooldown timer in `v1.16.7`; clicking `Cancel` and re-authenticating issues a fresh 6-digit code.)*
 - **Security Footer:** Displays **`IP Whitelist Enforced`** with shield icon and **`Defense-in-Depth`**.
 
-### 2.3 Post-Login 2FA Onboarding (`TwoFactorBanner.jsx` & `TwoFactorModal.jsx`)
+### 2.3 Post-Login 2FA Onboarding (`TwoFactorBanner.jsx` & `TwoFactorModal.jsx`) {#two-factor-onboarding}
 - **SuperAdmin 2FA Banner:** Displayed at the top of the main viewport exclusively for `superadmin` accounts when `two_factor_enabled === false` (`Security Action Required: Two-Factor Authentication is Disabled`, `High Priority` badge, **`Enable 2FA`** CTA, and per-session dismiss `X` stored in `sessionStorage['nx_dismiss_2fa_banner']`).
 - **2FA Setup Modal (`TwoFactorModal`):** Accessible from the banner or the `2FA DISABLED` / `2FA ACTIVE` badge in the Overview `HeaderProfile`. Walks through **Step 1: Scan with Authenticator App** (QR code data URL), **Step 2: Or enter key manually** (Base32 secret + Copy button), and **Step 3: Enter 6-digit confirmation code** with **`Verify & Activate 2FA`**.
 
