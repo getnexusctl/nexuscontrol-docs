@@ -3,8 +3,8 @@ set -euo pipefail
 
 DOCS_DIR="/opt/NexusControl_Documentations"
 DIST_DIR="${DOCS_DIR}/.vitepress/dist"
-WEB_ROOT="/var/www/docs.nexusctl.com/html"
-SITE_HOST="docs.nexusctl.com"
+WEB_ROOT="/var/www/docs.nexusctl.org/html"
+SITE_HOST="docs.nexusctl.org"
 
 echo "[1/4] Building VitePress documentation in ${DOCS_DIR}..."
 cd "${DOCS_DIR}"
@@ -20,12 +20,12 @@ mkdir -p "${WEB_ROOT}"
 rsync -a --delete "${DIST_DIR}/" "${WEB_ROOT}/"
 
 echo "[3/4] Applying safe read/traverse permissions..."
-chmod 755 /var/www/docs.nexusctl.com
+chmod 755 /var/www/docs.nexusctl.org
 chmod -R a+rX "${WEB_ROOT}"
 
 if command -v getenforce >/dev/null 2>&1 && [[ "$(getenforce)" == "Enforcing" ]]; then
-  echo "    SELinux is Enforcing; restoring context on /var/www/docs.nexusctl.com..."
-  restorecon -Rv /var/www/docs.nexusctl.com
+  echo "    SELinux is Enforcing; restoring context on /var/www/docs.nexusctl.org..."
+  restorecon -Rv /var/www/docs.nexusctl.org
 fi
 
 echo "[4/4] Verifying live HTTP/HTTPS response for ${SITE_HOST}..."

@@ -5,7 +5,7 @@ export default defineConfig({
   description: 'Official technical documentation for the NexusControl Linux VPS control plane.',
   appearance: 'dark',
 
-  // Default root base path (ready for a custom domain such as docs.nexusctl.com).
+  // Default root base path (ready for a custom domain such as docs.nexusctl.org).
   // If deploying to https://<org>.github.io/<repo-name>/, change this to:
   // base: '/<repo-name>/',
   base: '/',
