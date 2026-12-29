@@ -234,7 +234,7 @@ export default defineConfig({
     ],
 
     footer: {
-      message: 'Official Technical Documentation for NexusControl.',
+      message: 'Official technical documentation for NexusControl by <a href="https://xusworks.com/?utm_source=nexusctl-docs&utm_medium=footer">Xusworks</a>.',
       copyright: 'Copyright © NexusControl'
     }
   }
