@@ -191,7 +191,7 @@ All `/api/users/*` routes are mounted in `backend/server.js` with `authMiddlewar
   - `created_at INTEGER NOT NULL` (Unix epoch ms)
   - `last_login INTEGER` (Unix epoch ms, nullable)
 - **Initial Admin Seeding (`backend/db.js` → `seedInitialAdmin()`):**
-  - On first boot with an empty `users` table, NexusControl seeds `username: 'admin'`, `role: 'superadmin'`, `two_factor_enabled: 0`, using `process.env.ADMIN_PASSWORD` (fallback `nexus2026!`).
+  - On first boot with an empty `users` table, NexusControl seeds `username: 'admin'`, `role: 'superadmin'`, `two_factor_enabled: 0`, using `ADMIN_PASSWORD` from `backend/.env`.
 - **Live Policy Hydration (`backend/auth.js` → `authMiddleware`):**
   - On every authenticated request, `authMiddleware` verifies the HS256 JWT (from `Authorization: Bearer`, `nx_token` cookie, or `?token=` query param) and queries `db.getUserById(decoded.id)` to refresh `req.user.role`, `req.user.two_factor_enabled`, and (when `decoded.role === 'custom'`) `req.user.granular_policies`.
 - **FGAC Jail Enforcement Primitives:**

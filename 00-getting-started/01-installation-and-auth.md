@@ -16,8 +16,8 @@ This guide covers end-to-end provisioning of NexusControl on a Linux VPS via `in
 | **Primary Purpose** | Automated zero-bloat VPS provisioning (`systemd`, Node.js 22, Nginx, Certbot, Docker, OOM stabilization) and multi-layer session authentication (IP Whitelist → Password → TOTP 2FA → Email OTP) |
 | **Supported Operating Systems** | **Ubuntu** `22.04` / `24.04` / `26.04+`, **Debian** `11` / `12+`, **AlmaLinux / RHEL / Rocky Linux** `9` / `10+` (`x86_64` and `aarch64` / ARM64) |
 | **System Prerequisites** | Root privileges (`root` or `sudo`), **`systemd` as PID 1** (`/run/systemd/system` required by `install.sh`), **Node.js `22+`** (auto-installed via NodeSource if missing/older), and `>= 2 GB` free disk space (`>= 12 GB` recommended for automatic 4 GB swapfile) |
-| **Initial Bootstrap Account** | First boot seeds SuperAdmin username **`admin`** (`role: 'superadmin'`, `two_factor_enabled = 0`) into SQLite `users` using `ADMIN_PASSWORD` from `backend/.env` (auto-generated 16-char password if `--password` is omitted; fallback `nexus2026!` only if `.env` lacks `ADMIN_PASSWORD`) |
-| **License & Trial First-Boot Behavior** | **With `--license-key`:** `install.sh` downloads the pre-built commercial tarball (skipping on-server `vite build`), writes `LICENSE_KEY` + `LICENSE_SERVER_URL` into `backend/.env`, and `licenseEngine.js` auto-activates the Ed25519 `NX1.*` license on first boot.<br>**Without `--license-key`:** `install.sh` starts a **14-day Trial** (full feature set) and installs the same verified release. The server needs outbound HTTPS during installation. |
+| **Initial Bootstrap Account** | First boot seeds SuperAdmin username **`admin`** (`role: 'superadmin'`, `two_factor_enabled = 0`) into SQLite `users` using `ADMIN_PASSWORD` from `backend/.env` (auto-generated 16-character password if `--password` is omitted) |
+| **License & Trial First-Boot Behavior** | **With `--license-key`:** `install.sh` downloads the pre-built commercial tarball (skipping on-server `vite build`), saves the key, and activates the license on first boot.<br>**Without `--license-key`:** `install.sh` starts a **14-day Trial** (full feature set) and installs the same verified release. The server needs outbound HTTPS during installation. |
 | **Perimeter Access Control** | `ipWhitelistMiddleware` runs before every route (except public `/api/webhooks/git/*` and `/api/webhooks/docker/*`). Loopback (`127.0.0.1`, `::1`, `localhost`) is always allowed; external access is governed by `ALLOWED_IPS`. |
 
 ---
@@ -50,7 +50,7 @@ curl -fsSL https://license.nexusctl.com/install.sh | sudo bash -s -- \
 | `--allow-all` | Off (prompts to restrict to SSH IP) | Sets `ALLOWED_IPS="0.0.0.0/0"` without prompting. |
 | `--no-ssl` | Off | Skips Certbot / Let's Encrypt provisioning (HTTP-only or IP-only). |
 | `--no-docker` | Off | Skips Docker CE (`docker-ce`, `docker-ce-cli`, `containerd.io`) installation. |
-| `--license-key <key>` | *(empty — starts the 14-day trial)* | Authenticates against the release server (`X-License-Key`, automatically extracting `license_id` if given a full `NX1.*` token), downloads and SHA-256 verifies the pre-built release tarball, skips `vite build`, and writes `LICENSE_KEY` into `backend/.env` for first-boot auto-activation. |
+| `--license-key <key>` | *(empty — starts the 14-day trial)* | Downloads and SHA-256 verifies the pre-built release, and activates the license on first boot. Accepts a short key or a full `NX1.*` token. |
 | `--license-server <url>` | `https://license.nexusctl.com` (or `$NEXUS_LICENSE_SERVER`) | Overrides the commercial license and release server base URL. |
 | `--non-interactive` | Off | Runs unattended with zero TTY prompts. |
 | `-h`, `--help` | — | Prints CLI usage and exits `0`. |
