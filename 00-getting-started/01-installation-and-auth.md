@@ -1,6 +1,6 @@
 # Installation, Login & Multi-Step Authentication
 
-- **NexusControl Version:** `v1.16.7`
+- **NexusControl Version:** `v1.16.10`
 - **Route / Entry Surface:** `AuthGate` (rendered automatically when unauthenticated), `TwoFactorBanner`, `TwoFactorModal`, and host provisioning scripts (`install.sh`, `scripts/stabilize-vps.sh`, `health.sh`)
 - **Keyboard Shortcut:** N/A (Pre-authentication gate; `Enter` submits active step)
 - **Category:** `00-getting-started`
@@ -17,7 +17,7 @@ This guide covers end-to-end provisioning of NexusControl on a Linux VPS via `in
 | **Supported Operating Systems** | **Ubuntu** `22.04` / `24.04` / `26.04+`, **Debian** `11` / `12+`, **AlmaLinux / RHEL / Rocky Linux** `9` / `10+` (`x86_64` and `aarch64` / ARM64) |
 | **System Prerequisites** | Root privileges (`root` or `sudo`), **`systemd` as PID 1** (`/run/systemd/system` required by `install.sh`), **Node.js `22+`** (auto-installed via NodeSource if missing/older), and `>= 2 GB` free disk space (`>= 12 GB` recommended for automatic 4 GB swapfile) |
 | **Initial Bootstrap Account** | First boot seeds SuperAdmin username **`admin`** (`role: 'superadmin'`, `two_factor_enabled = 0`) into SQLite `users` using `ADMIN_PASSWORD` from `backend/.env` (auto-generated 16-char password if `--password` is omitted; fallback `nexus2026!` only if `.env` lacks `ADMIN_PASSWORD`) |
-| **License & Trial First-Boot Behavior** | **With `--license-key`:** `install.sh` downloads the pre-built commercial tarball (skipping on-server `vite build`), writes `LICENSE_KEY` + `LICENSE_SERVER_URL` into `backend/.env`, and `licenseEngine.js` auto-activates the Ed25519 `NX1.*` license on first boot.<br>**Without `--license-key`:** First boot initializes a **14-day Trial** (`trial_active`, full feature set) bound to the host's SHA-256 machine fingerprint and non-blockingly syncs `trial_started_at` with `POST ${LICENSE_SERVER_URL}/v1/trial/start` (gracefully staying offline-safe on air-gapped hosts). |
+| **License & Trial First-Boot Behavior** | **With `--license-key`:** `install.sh` downloads the pre-built commercial tarball (skipping on-server `vite build`), writes `LICENSE_KEY` + `LICENSE_SERVER_URL` into `backend/.env`, and `licenseEngine.js` auto-activates the Ed25519 `NX1.*` license on first boot.<br>**Without `--license-key`:** `install.sh` starts a **14-day Trial** (full feature set) and installs the same verified release. The server needs outbound HTTPS during installation. |
 | **Perimeter Access Control** | `ipWhitelistMiddleware` runs before every route (except public `/api/webhooks/git/*` and `/api/webhooks/docker/*`). Loopback (`127.0.0.1`, `::1`, `localhost`) is always allowed; external access is governed by `ALLOWED_IPS`. |
 
 ---
@@ -50,13 +50,13 @@ curl -fsSL https://license.nexusctl.com/install.sh | sudo bash -s -- \
 | `--allow-all` | Off (prompts to restrict to SSH IP) | Sets `ALLOWED_IPS="0.0.0.0/0"` without prompting. |
 | `--no-ssl` | Off | Skips Certbot / Let's Encrypt provisioning (HTTP-only or IP-only). |
 | `--no-docker` | Off | Skips Docker CE (`docker-ce`, `docker-ce-cli`, `containerd.io`) installation. |
-| `--license-key <key>` | *(empty)* | Authenticates against the release server (`X-License-Key`, automatically extracting `license_id` if given a full `NX1.*` token), downloads and SHA-256 verifies the pre-built release tarball, skips `vite build`, and writes `LICENSE_KEY` into `backend/.env` for first-boot auto-activation. |
-| `--license-server <url>` | `https://license.xus.me` (or `$NEXUS_LICENSE_SERVER`) | Overrides the commercial license and release server base URL. |
+| `--license-key <key>` | *(empty — starts the 14-day trial)* | Authenticates against the release server (`X-License-Key`, automatically extracting `license_id` if given a full `NX1.*` token), downloads and SHA-256 verifies the pre-built release tarball, skips `vite build`, and writes `LICENSE_KEY` into `backend/.env` for first-boot auto-activation. |
+| `--license-server <url>` | `https://license.nexusctl.com` (or `$NEXUS_LICENSE_SERVER`) | Overrides the commercial license and release server base URL. |
 | `--non-interactive` | Off | Runs unattended with zero TTY prompts. |
 | `-h`, `--help` | — | Prints CLI usage and exits `0`. |
 
 #### What `install.sh` Configures Automatically
-1. **Re-Install & Data Preservation Guards:** If `/opt/NexusControl/backend/server.js` and `update.sh` already exist, redirects automatically to `update.sh`. If preserved `.env`, `metrics.db*`, or `nexus_audit.log` files remain from a non-purge uninstall, stages and restores them intact.
+1. **Re-Install & Data Preservation Guards:** If `/opt/NexusControl/backend/server.js` and `update.sh` already exist, redirects automatically to `update.sh`. If preserved `.env`, `metrics.db*`, or `nexus_audit.log` files remain from a non-purge uninstall, stages and restores them intact, and reuses the saved `LICENSE_KEY` unless you pass a new one. License or trial access is checked **before** any existing file is moved or removed.
 2. **Pre-Flight Checks & Logging:** Captures all installer output to `/var/log/nexuscontrol-install.log` (`chmod 0600`), verifies `systemd` as PID 1, checks disk space (`< 2048 MB` warning), and prompts to create a 2 GB `/swapfile.nexus` on low-RAM hosts (`< 1536 MB` RAM & `< 512 MB` swap) when running interactively.
 3. **OS Toolchain, Node.js 22 & Docker CE:** Installs `curl`, `ca-certificates`, `git`, `nginx`, `certbot`, `python3-certbot-nginx`, `zstd`, `wireguard`/`wireguard-tools`, `iptables`, build tools (`build-essential` or `gcc`/`gcc-c++`/`make`), `python3`, `tar`, `gzip`, `procps`/`procps-ng`, `openssl`, Node.js 22 LTS (via NodeSource), and Docker CE (unless `--no-docker`).
 4. **Directory & Secret Scaffolding:**
@@ -117,7 +117,13 @@ A centered, single-card login surface (`max-w-md`) styled with Precision Infrast
 
 ### Workflow 1: Fresh VPS Installation & First Login
 1. SSH into your clean Ubuntu, Debian, or AlmaLinux/RHEL VPS as `root` (or a sudo-enabled user).
-2. Run the official installer (pass `--license-key "<LICENSE_KEY>"` for pre-built commercial tarball delivery and automatic license activation, or omit it for a 14-day trial):
+2. Run the official installer.
+
+   **Free 14-day trial (no key or account needed).** Press `Enter` when asked for a license key:
+   ```bash
+   curl -fsSL https://license.nexusctl.com/install.sh | sudo bash
+   ```
+   **With a license key and a domain:**
    ```bash
    curl -fsSL https://license.nexusctl.com/install.sh | sudo bash -s -- \
      --domain panel.example.com \
@@ -200,6 +206,8 @@ A centered, single-card login surface (`max-w-md`) styled with Precision Infrast
 | **HTTP `429 Too Many Requests`** on login | Exceeded `authLimiter` threshold (`20` attempts in `15` minutes from the same external IP) | Wait 15 minutes for the sliding window to reset, or restart `nexuscontrol` (`sudo systemctl restart nexuscontrol`) via SSH to clear the in-memory rate-limit store immediately. |
 | **Lost Authenticator App (TOTP 2FA Lockout)** | `two_factor_enabled = 1` is set on your user in `metrics.db` and you no longer have the TOTP device | SSH into the VPS as `root` and disable 2FA for `admin` in SQLite, then restart: `node -e "const {DatabaseSync}=require('node:sqlite'); const db=new DatabaseSync('/opt/NexusControl/backend/metrics.db'); db.prepare(\"UPDATE users SET two_factor_enabled=0, totp_secret=NULL WHERE username='admin'\").run();" && sudo systemctl restart nexuscontrol`. Re-enroll 2FA immediately after login. |
 | **Email OTP never arrives in inbox** | SMTP credentials are blank, blocked by VPS port 25/587 egress rules, or rejected by the mail provider | Read the fallback 6-digit OTP immediately via `sudo journalctl -u nexuscontrol -n 40 --no-pager \| grep -A 5 "CRITICAL AUTH FALLBACK"`. To disable Step 3 Email OTP permanently, add `EMAIL_OTP_ENFORCED=false` to `/opt/NexusControl/backend/.env` and restart `nexuscontrol`. |
+| **`install.sh` stops with `The 14-day trial for this server has ended`** | A trial was already used on this server | Run the installer again with `--license-key "<LICENSE_KEY>"`. If you have never used a trial on this server, email `support@nexusctl.com`. Existing NexusControl data is left in place. |
+| **`install.sh` stops with `License server request failed (HTTP 000)`** | The server could not reach `license.nexusctl.com` (blocked outbound HTTPS or DNS failure) | Allow outbound TCP `443`, test with `curl -I https://license.nexusctl.com/health`, then run the installer again. |
 | **`install.sh` warns about swap or skips `/swapfile`** | Host has `< 6 GB` free disk space on `/` or runs inside an LXC/OpenVZ container where `swapon` is disallowed | Non-fatal warning—installation continues normally. Free disk space if needed or rely on `OOMScoreAdjust=-500` and `earlyoom` (re-run `sudo /opt/NexusControl/scripts/stabilize-vps.sh` anytime). |
 | **Backend fails to start (`EADDRINUSE` on port `8787`)** | Another process is already listening on TCP port `8787` | Inspect with `sudo ss -tulpn \| grep :8787`. Either stop the conflicting service or reinstall/reconfigure with `--port <PORT>` (updating `PORT=` in `backend/.env` and `proxy_pass` in `/etc/nginx/conf.d/<domain>.conf`). |
 | **Checking Service & API Health after Install** | Need to confirm daemon, Nginx, and `/health` are live | Run `/opt/NexusControl/health.sh`, `systemctl status nexuscontrol`, and `curl -fsS http://127.0.0.1:8787/health` (expected JSON: `{"status":"ok",...}`). Inspect `/var/log/nexuscontrol-install.log` or `journalctl -u nexuscontrol -n 50` if unhealthy. |

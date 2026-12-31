@@ -132,6 +132,7 @@ All endpoints are mounted under `/api/vhosts` behind `auth.authMiddleware` and `
 | Method | Endpoint | Additional Middleware | Purpose |
 | --- | --- | --- | --- |
 | `GET` | `/api/vhosts` | — | Lists all managed `nexus_vhost_*.conf` / `.conf.disabled` files enriched with parsed metadata and X.509 certificate expiry from `/etc/letsencrypt/live/` |
+| `GET` | `/api/vhosts/server-ip` | — | Returns this server's detected public IPv4 (`{ publicIp }`, or `null`), shown in **Create Virtual Host**. Added in `v1.16.10` |
 | `GET` | `/api/vhosts/dns-check/:domain` | — | Resolves DNS `A` records (`dns.resolve4`) and compares against dynamically detected server public IPv4 (`SERVER_PUBLIC_IP` → `api.ipify.org` → `ifconfig.me/ip` → `os.networkInterfaces()`, 15-min cache) |
 | `GET` | `/api/vhosts/inspect-port?port=<N>` | — | Checks live port availability (`portInspector.checkPortAvailable`) and vHost allocations; returns `{ port, available, suggestedPort }` |
 | `GET` | `/api/vhosts/next-port` | — | Returns `{ suggestedPort }` from `portInspector.findNextAvailablePort()` |

@@ -2,7 +2,7 @@
 
 > **Documentation Standard:** Every guide in `/opt/NexusControl_Documentations` follows the locked 6-section structure verified 1-to-1 against the live source code in `/opt/NexusControl`. Every UI label, tier name, feature key, API endpoint, cryptographic verification step, and audit event below is verified directly against `backend/licenseEngine.js`, `backend/licenseRouter.js`, `frontend/src/components/settings/LicenseView.jsx`, `TopHeader.jsx`, and `App.jsx`. All license keys, tokens, and fingerprints shown are sanitized placeholders.
 
-- **NexusControl Version:** `v1.16.7`
+- **NexusControl Version:** `v1.16.10`
 - **Route / Tab ID:** `license` (Alias: `billing`; also embedded as the 3rd sub-tab inside **System Updates** `Alt+U`)
 - **Keyboard Shortcut:** `Alt+L` (or Spotlight `Cmd/Ctrl + K` → `License & Billing`)
 - **Category:** `Maintenance` (`07-terminal-admin`)
@@ -15,7 +15,7 @@
 
 The **License & Billing** screen (`LicenseView.jsx`) manages NexusControl's native, zero-dependency **Ed25519 cryptographic licensing engine** (`backend/licenseEngine.js`). It displays the current plan tier, seat allocation, expiration/grace countdown, unlocked entitlements, and deterministic host machine fingerprint; enables SuperAdmins to activate either short online activation keys (`NX-PRO-XXXXXXXX`, `NX-AGY-XXXXXXXX`, `NX-ENT-XXXXXXXX`) or fully offline signed `NX1.*` tokens; and provides 1-click seat deactivation for seamless VPS migrations.
 
-> **Architecture Note (`v1.16.7`):** NexusControl's panel UI is **offline-first with zero embedded third-party billing SDKs**—there is no in-panel Paddle.js checkout iframe inside `licenseRouter.js`. Subscriptions, invoices, payment methods, and remote seat management are handled through the **NexusControl Customer Portal** (`https://nexusctl.com/portal`), while activation keys (or air-gapped `NX1.*` tokens) are delivered by email and pasted into **License & Billing**.
+> **Architecture Note (`v1.16.10`):** NexusControl's panel UI is **offline-first with zero embedded third-party billing SDKs**—there is no in-panel Paddle.js checkout iframe inside `licenseRouter.js`. Subscriptions, invoices, payment methods, and remote seat management are handled through the **NexusControl Customer Portal** (`https://nexusctl.com/portal`), while activation keys (or air-gapped `NX1.*` tokens) are delivered by email and pasted into **License & Billing**.
 
 | Property | Value |
 | --- | --- |
@@ -24,6 +24,7 @@ The **License & Billing** screen (`LicenseView.jsx`) manages NexusControl's nati
 | **Granular Policy (FGAC)** | `POST /api/license/activate`, `POST /api/license/refresh`, and `DELETE /api/license` use `requireRole(['superadmin'])` without a `requestedModule` override—blocking `operator`, `viewer`, and `custom` users with HTTP `403 Forbidden` |
 | **Read vs. Write Permissions** | **`superadmin`:** Full read/write (Activate, Replace/Upgrade, Online Heartbeat Refresh, Deactivate Seat). **`operator` / `viewer` / `custom`:** Read-only visibility of plan status, fingerprint, and unlocked capabilities; the activation form displays a SuperAdmin-only notice |
 | **License Tier & Behavior** | Always accessible regardless of license state (even when `expired`) so administrators can activate or renew keys at any time |
+| **Updates During the Trial** | A server with an active trial can install panel updates without a license key, from **System Updates** or with `update.sh`. After the trial ends, installing updates needs a license key. The panel, your sites and your services keep running |
 | **OS Compatibility** | 100% OS-agnostic Linux (native Node.js 22 `node:crypto` Ed25519 + `node:sqlite`). Machine fingerprint resolves via `/etc/machine-id` → `/var/lib/dbus/machine-id` → `/sys/class/dmi/id/product_uuid` → `<hostname>:<primary-MAC>` |
 
 ---
@@ -172,7 +173,7 @@ Mounted in `backend/server.js` as `app.use('/api/license', auth.authMiddleware, 
   - Enforced singleton row (`id INTEGER PRIMARY KEY CHECK (id = 1)`) storing: `license_token`, `machine_hash`, `trial_started_at`, `last_verified_at`, `last_heartbeat_at`, `cached_status`, `updated_at`.
   - On first boot, if `process.env.LICENSE_KEY` is set and `license_token` is `NULL`, `licenseEngine.initDb()` triggers automatic activation; otherwise it triggers a non-blocking `syncTrialWithServer()` against `${LICENSE_SERVER_URL}/v1/trial/start`.
 - **Environment Sync (`/opt/NexusControl/backend/.env`):**
-  - `syncEnvLicenseKey()` updates or appends `LICENSE_KEY="..."` (`chmod 0600`) on activation/refresh and clears it (`LICENSE_KEY=""`) on deactivation so `update.sh` always has the active commercial release credential.
+  - `syncEnvLicenseKey()` updates or appends `LICENSE_KEY="..."` (`chmod 0600`) on activation/refresh and clears it (`LICENSE_KEY=""`) on deactivation so `update.sh` always has the current license key.
 - **Startup & Background Heartbeat (`startHeartbeatTimer()`):**
   - For non-air-gapped licenses, schedules a non-blocking **startup heartbeat** `10–15 seconds` after boot (`10,000 ms` base + up to `5,000 ms` random jitter) followed by a recurring **`24-hour`** (`86,400,000 ms`, `.unref()`) heartbeat.
   - Each heartbeat reports `os.hostname()` and the running panel `version`, allowing the licensing service to backfill or refresh the seat's hostname shown in the Customer Portal automatically.
@@ -192,10 +193,10 @@ Mounted in `backend/server.js` as `app.use('/api/license', auth.authMiddleware, 
 
 ### 6.1 Built-In Safety Guardrails
 
-1. **Zero-Disruption Soft-Gating:** Expiration only gates the 5 write routes listed in Section 3.3 (`402 Payment Required`). Production Nginx vHosts, Docker containers, WireGuard tunnels, Terminal, File Manager, Audit Log, Self-Updater, and Backup Restores remain 100% operational.
+1. **Zero-Disruption Soft-Gating:** Expiration only gates the 5 write routes listed in Section 3.3 (`402 Payment Required`). Production Nginx vHosts, Docker containers, WireGuard tunnels, Terminal, File Manager, Audit Log, and Backup Restores remain 100% operational. Installing panel updates needs an active trial or license.
 2. **Bounded 14-Day Offline Grace Period:** If the license server is unreachable during a heartbeat (or a subscription crosses `expires_at` / enters `past_due` dunning), the host preserves **full write access** for up to `14` days (capped from `last_heartbeat_at` for non-air-gapped licenses) rather than locking out operators during transient outages.
 3. **Anti-Tamper Clock Rollback Detection:** Tracks a monotonic `last_verified_at` timestamp in SQLite. If the host clock jumps backward by more than `24 hours`, licensed hosts transition to `grace_period` with their deadline anchored to `last_verified_at` (preventing clock rollbacks from extending grace), and trial hosts transition to `expired`.
-4. **Trial Integrity Sync:** Unlicensed trial hosts asynchronously sync `trial_started_at` with `${LICENSE_SERVER_URL}/v1/trial/start` and adopt any earlier server timestamp for that `machineHash`, preventing local SQLite resets from extending trials indefinitely while failing silently on air-gapped hosts.
+4. **Trial Integrity Sync:** Unlicensed trial hosts asynchronously sync `trial_started_at` with `${LICENSE_SERVER_URL}/v1/trial/start` and adopt any earlier server timestamp recorded for that `machineHash`, preventing local SQLite resets from extending trials indefinitely while failing silently on air-gapped hosts.
 5. **Sanitized Validation Errors:** Low-level cryptographic parsing errors (such as invalid Base64URL or non-64-byte Ed25519 signatures) are mapped to a clean HTTP `400` response: `"Invalid license key format or signature. Please verify you copied the entire key and try again."`
 6. **Air-Gapped Zero-Outbound Guarantee:** Tokens carrying `air_gapped: true` never initiate outbound heartbeat or deactivation HTTP requests and validate purely locally against the embedded Ed25519 public key.
 
@@ -210,5 +211,6 @@ Mounted in `backend/server.js` as `app.use('/api/license', auth.authMiddleware, 
 | **`Seat Allocation Exceeded` amber banner (`overLimit`)** | Your subscription was downgraded to a tier with fewer seats than currently bound servers | Existing servers remain online without disruption, but new activations are blocked. Detach unused seats at `https://nexusctl.com/portal` until active seats are within your plan limit |
 | **`Unable to reach license server` (`HTTP 502`) or stuck in `Grace Period` / expired after >14 days offline** | Outbound HTTPS (`443`) blocked by host firewall/egress policy, DNS failure, or `5s` timeout exceeded | Test connectivity via SSH (`curl -I "https://license.nexusctl.com/health"`), allow outbound TCP `443`, then click **`Refresh Status`** to record a fresh heartbeat |
 | **`System Clock Rollback Detected` amber warning** | Host clock drifted or jumped backward by `> 24` hours relative to `last_verified_at` | Sync host time via NTP (`timedatectl set-ntp true` / `chronyc makestep`), then click **`Refresh Status`** to stamp a fresh verified timestamp |
+| **Trial shows fewer than 14 days, or has already ended, on a new server** | A trial was used before on this server | Activate a license key, or email `support@nexusctl.com` with your **Server Machine Fingerprint** if you have never used a trial on this server |
 | **Missing invoice number on a portal transaction** | `$0` trial or unbilled/non-invoiced record in Paddle | Normal for non-billed records; paid transactions include downloadable Paddle PDF invoices at `https://nexusctl.com/portal` |
 | **API returns HTTP `402` (`LICENSE_FEATURE_REQUIRED`) on an active `Pro` license** | Attempted to use an entitlement excluded from `Pro` (such as `whitelabel`, which requires `Agency` or `Enterprise`) | Upgrade to **Agency** or **Enterprise** via `https://nexusctl.com/portal` or replace your key in **License & Billing** (`Alt+L`). For full documentation, visit `https://docs.nexusctl.org` |
